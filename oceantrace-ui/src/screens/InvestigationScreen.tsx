@@ -187,7 +187,7 @@ export default function InvestigationScreen() {
                   <div className="mt-4 rounded-lg p-3" style={{ background: 'rgba(2,13,26,0.6)', border: '1px solid rgba(59,130,246,0.1)' }}>
                     <div className="text-[10px] font-mono font-semibold tracking-widest uppercase mb-2.5" style={{ color: 'var(--color-text-muted)' }}>Case Geometry</div>
                     {[
-                      { label: 'Spill Area (SAR)', value: '12.4 km²', color: 'var(--color-ocean-teal)' },
+                      { label: 'Candidate area', value: '17.23 km²', color: 'var(--color-ocean-teal)' },
                       { label: 'Hindcast Offset', value: `${validationData.spatial_evidence.distance_to_origin_km} km`, color: 'var(--color-ocean-cyan)' },
                       { label: 'Route Deviation', value: `${validationData.behavior_evidence.deviation_from_plan_km} km`, color: 'var(--color-ocean-amber)' },
                       { label: 'Attribution Score', value: `${validationData.total_score}%`, color: '#f87171' },
@@ -316,13 +316,13 @@ export default function InvestigationScreen() {
                 {timelineState === 'SATELLITE' ? 'Oil Slick Probability' :
                   timelineState === 'DRIFT' ? 'Lagrangian Particle Density' :
                   timelineState === 'AIS' ? 'Vessel Route Excursion' :
-                  'Evidence Attribution Confidence'}
+                  'Vessel evidence score'}
               </span>
               <span className="text-[10px] font-mono" style={{ color: 'var(--color-text-muted)' }}>
                 {timelineState === 'SATELLITE' ? 'U-Net Segmentation Score' :
                   timelineState === 'DRIFT' ? 'OpenDrift OceanDrift v1.9' :
                   timelineState === 'AIS' ? 'km from corridor axis' :
-                  'Composite Bayesian Score'}
+                  'Weighted evidence score'}
               </span>
             </div>
 

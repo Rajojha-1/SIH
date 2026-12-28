@@ -1,7 +1,10 @@
 import os
 import json
 import argparse
-from evidence_score import evaluate_vessel
+if __package__:
+    from .evidence_score import evaluate_vessel
+else:
+    from evidence_score import evaluate_vessel
 
 def run_scoring(origin_json, vessel_json, output_json):
     if not os.path.exists(origin_json) or not os.path.exists(vessel_json):
@@ -34,7 +37,7 @@ def run_scoring(origin_json, vessel_json, output_json):
     print(f"  - Behaviour Match: {result['behavior_evidence']['score']}/100 ({result['behavior_evidence']['deviation_from_plan_km']} km deviation from passage plan)")
     print(f"  - {result['behavior_evidence']['note']}")
     
-    os.makedirs(os.path.dirname(output_json), exist_ok=True)
+    os.makedirs(os.path.dirname(output_json) or ".", exist_ok=True)
     with open(output_json, 'w') as f:
         json.dump(result, f, indent=2)
         
@@ -43,9 +46,10 @@ def run_scoring(origin_json, vessel_json, output_json):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Run single-vessel validation scoring")
-    parser.add_argument("--origin", default="phase2_drift/outputs/origin.json", help="Path to OpenDrift origin JSON")
+    parser.add_argument("--origin", default="oceantrace-ui/src/data/origin.json", help="Path to OpenDrift origin JSON")
     parser.add_argument("--vessel", default="phase3_ais/wakashio_ground_truth.json", help="Path to Vessel ground truth JSON")
-    parser.add_argument("--output", default="phase4_matching/validation_record.json", help="Path to output validation record")
+    parser.add_argument("--output", default="build/validation_record.json", help="Path to output validation record")
     
     args = parser.parse_args()
-    run_scoring(args.origin, args.vessel, args.output)
+    if not run_scoring(args.origin, args.vessel, args.output):
+        raise SystemExit(1)

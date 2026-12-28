@@ -18,39 +18,13 @@ export default function CandidatePanel({ activeState, selectedVessel, onSelectVe
       name: validationData.vessel_name,
       imo: validationData.imo,
       score: validationData.total_score,
-      status: 'TOP MATCH (#1)',
+      status: 'REFERENCE VESSEL',
       flag: 'Panama (Bulk Carrier)',
-      spatialScore: '98.76% (0.62 km to origin)',
-      behaviorScore: '86.64% (43.32 km deviation)',
+      spatialScore: `${validationData.spatial_evidence.score}/100 (${validationData.spatial_evidence.distance_to_origin_km} km to origin)`,
+      behaviorScore: `${validationData.behavior_evidence.score}/100 (${validationData.behavior_evidence.deviation_from_plan_km} km deviation)`,
       borderColor: 'border-accent-coral',
       textColor: 'text-accent-coral',
       bgColor: 'bg-accent-coral/10 hover:bg-accent-coral/20'
-    },
-    {
-      id: 'v-2',
-      name: 'MSC Alessia',
-      imo: '9225249',
-      score: 48.3,
-      status: 'CLEARED (SAFE PASSAGE)',
-      flag: 'Liberia (Container)',
-      spatialScore: '42.1% (38.4 km to origin)',
-      behaviorScore: '94.2% (Maintained corridor)',
-      borderColor: 'border-navy-700',
-      textColor: 'text-gray-400',
-      bgColor: 'bg-navy-900/60 hover:bg-navy-800'
-    },
-    {
-      id: 'v-3',
-      name: 'Pacific Crown',
-      imo: '9438810',
-      score: 31.8,
-      status: 'CLEARED (TIMING MISMATCH)',
-      flag: 'Singapore (Tanker)',
-      spatialScore: '18.4% (84.1 km to origin)',
-      behaviorScore: '89.0% (Maintained corridor)',
-      borderColor: 'border-navy-700',
-      textColor: 'text-gray-400',
-      bgColor: 'bg-navy-900/60 hover:bg-navy-800'
     }
   ];
 
@@ -85,7 +59,7 @@ export default function CandidatePanel({ activeState, selectedVessel, onSelectVe
                 </span>
               </div>
               <span className={clsx("text-sm font-bold", isTop ? "text-accent-coral" : "text-gray-500")}>
-                {c.score}%
+                {c.score}/100
               </span>
             </div>
 

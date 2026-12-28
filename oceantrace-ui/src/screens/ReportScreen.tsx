@@ -30,11 +30,11 @@ export default function ReportScreen() {
               <div className="grid grid-cols-2 gap-6">
                 <div>
                   <div className="text-sm text-gray-400 mb-1">Status</div>
-                  <div className="text-white font-medium">Oil slick detected</div>
+                  <div className="text-white font-medium">Candidate regions detected</div>
                 </div>
                 <div>
-                  <div className="text-sm text-gray-400 mb-1">Confidence</div>
-                  <div className="text-accent-cyan font-mono text-xl">87%</div>
+                  <div className="text-sm text-gray-400 mb-1">Assessment</div>
+                  <div className="text-accent-cyan font-mono text-xl">Unverified</div>
                 </div>
               </div>
             </section>
@@ -48,7 +48,7 @@ export default function ReportScreen() {
                   <div className="text-white font-medium">Estimated region backtracked</div>
                 </div>
                 <div>
-                  <div className="text-sm text-gray-400 mb-1">Uncertainty Radius</div>
+                  <div className="text-sm text-gray-400 mb-1">Offset from grounding</div>
                   <div className="text-accent-amber font-mono text-xl">{data.spatial_evidence.distance_to_origin_km.toFixed(2)} km</div>
                 </div>
               </div>
@@ -60,10 +60,10 @@ export default function ReportScreen() {
               <div className="grid grid-cols-2 gap-6 mb-6">
                 <div>
                   <div className="text-sm text-gray-400 mb-1">Candidates</div>
-                  <div className="text-white font-medium">5 vessels correlated</div>
+                  <div className="text-white font-medium">1 documented vessel</div>
                 </div>
                 <div>
-                  <div className="text-sm text-gray-400 mb-1">Top Candidate</div>
+                  <div className="text-sm text-gray-400 mb-1">Reference vessel</div>
                   <div className="text-accent-coral font-medium text-lg">MV {data.vessel_name} (IMO {data.imo})</div>
                 </div>
               </div>
@@ -106,25 +106,18 @@ export default function ReportScreen() {
               <h2 className="text-xs font-bold font-mono tracking-widest text-gray-500 mb-4 border-b border-navy-700 pb-2">4. LIMITATIONS</h2>
               <ul className="list-disc list-inside text-sm text-gray-400 space-y-2">
                 <li>Single-vessel validation due to API limits.</li>
-                <li>Historical reconstruction based on verified datasets.</li>
-                <li>Non-calibrated score: An engineering MVP formula, not a statistical probability.</li>
+                <li>Map animation and weather values illustrate the case.</li>
+                <li>The score is a weighted index, not a probability.</li>
                 <li>Not a legal conclusion.</li>
               </ul>
             </section>
           </div>
 
-          {/* Footer Actions */}
-          <div className="mt-12 flex space-x-4 border-t border-navy-700 pt-6">
-            <button className="flex items-center space-x-2 bg-navy-700 hover:bg-navy-600 text-white px-6 py-3 transition-colors text-sm font-bold tracking-widest">
-              <Download size={16} />
-              <span>EXPORT REPORT</span>
-            </button>
-            <button className="flex items-center space-x-2 bg-transparent border border-navy-600 hover:bg-navy-800 text-gray-300 px-6 py-3 transition-colors text-sm font-bold tracking-widest">
-              <Download size={16} />
-              <span>EXPORT MAP</span>
-            </button>
-          </div>
-
+          <a href={'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(data, null, 2))}
+             download="wakashio-evidence.json"
+             className="mt-8 inline-flex items-center gap-2 text-accent-cyan">
+            <Download size={16} /> Download evidence record (JSON)
+          </a>
         </div>
       </motion.div>
     </div>

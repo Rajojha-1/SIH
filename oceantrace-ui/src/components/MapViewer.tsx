@@ -504,7 +504,7 @@ export default function MapViewer({ timelineState, layerVisibilityOverride }: { 
                   S1
                 </div>
                 <div className="mt-1 px-2 py-0.5 rounded bg-navy-950/90 border border-teal-400/60 text-accent-teal font-mono text-[10px] font-bold tracking-wider whitespace-nowrap shadow-lg">
-                  SAR SLICK: 12.4 km²
+                  CANDIDATES: 17.23 km²
                 </div>
               </div>
             </Marker>

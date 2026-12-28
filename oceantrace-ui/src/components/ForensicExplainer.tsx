@@ -88,43 +88,38 @@ const DETAILS: Record<Exclude<ExplainerEntity, null>, EntityDetail> = {
     title: "OpenDrift Hindcast Origin Centroid",
     badge: "PHYSICS BACKTRACK",
     badgeColor: "bg-cyan-500/20 text-accent-cyan border-cyan-500/40",
-    timeStr: "12-Day Simulation Backtrack (Aug 6 -> July 25)",
-    coordsDD: "57.7450° E, 20.4380° S",
-    coordsDMS: "057°44.7' E, 20°26.3' S",
-    summary: "Lagrangian particle hindcast computed backwards in time from satellite slick detections using CMEMS and GFS currents.",
+    timeStr: "Historical simulation",
+    coordsDD: "Mauritius",
+    coordsDMS: "Model output",
+    summary: "The saved model origin is compared with the documented grounding location.",
     telemetry: [
-      { label: "Hindcast Model", value: "OpenDrift OceanDrift v1.9" },
-      { label: "Ocean Forcing", value: "CMEMS Global Reanalysis (0.38 m/s)" },
-      { label: "Hindcast Confidence", value: "95% (Ensemble Mean)" },
-      { label: "Uncertainty Radius", value: `${validationData.spatial_evidence.distance_to_origin_km.toFixed(2)} km (95% CI)` }
+      { label: "Offset from grounding", value: `${validationData.spatial_evidence.distance_to_origin_km} km` }
     ],
-    physicsExplanation: "Particles are driven backwards by reversing hydrodynamic vectors: x(t - Δt) = x(t) - (u_curr + α u_wind)Δt + η. Turbulent diffusion accounts for bathymetric shear around the coral lagoon.",
-    investigationReport: "Spatial match confirmed: The backward trajectory converges directly onto the MV Wakashio grounding anchor within 0.62 km distance.",
-    confidenceScore: "98.76% (Spatial Correlation Score)",
+    physicsExplanation: "Wind and surface currents influence particle motion. A change in the seed location can change the reconstructed origin.",
+    investigationReport: "The offset measures separation from the reference position. It does not quantify model uncertainty.",
+    confidenceScore: `${validationData.spatial_evidence.score}/100 spatial score`,
     actionTarget: 'HINDCAST'
   },
   SLICK: {
     title: "Sentinel-1 SAR Oil Slick Detection",
     badge: "SATELLITE SEGMENTATION",
     badgeColor: "bg-teal-500/20 text-accent-teal border-teal-500/40",
-    timeStr: "2020-08-06 05:43 UTC (Orbital Acquisition)",
-    coordsDD: "57.6609° E, 20.5473° S",
-    coordsDMS: "057°39.7' E, 20°32.8' S",
-    summary: "Copernicus Sentinel-1 C-band Synthetic Aperture Radar detected dark radiometric backscatter anomalies along Mauritius coast.",
+    timeStr: "10 August 2020 (candidate extraction)",
+    coordsDD: "South-east Mauritius",
+    coordsDMS: "Sentinel-1B",
+    summary: "The saved extraction contains twelve candidate regions.",
     telemetry: [
-      { label: "Sensor", value: "C-SAR (VV + VH Dual-Pol)" },
-      { label: "Oil Slick Area", value: "12.4 km² Total Plume" },
-      { label: "Segmentation Model", value: "Deep Residual U-Net" },
-      { label: "Mean Probability", value: "96.3% on primary patch" }
+      { label: "Polarisation", value: "VV" },
+      { label: "Combined candidate area", value: "17.23 km²" },
+      { label: "Segmentation model", value: "U-Net" }
     ],
-    physicsExplanation: "Mineral oil films dampen ocean capillary-gravity waves, suppressing Bragg scattering and creating a high-contrast dark surface patch independent of cloud cover.",
-    investigationReport: "Satellite footprint matches ground-based disaster reports from the Mauritius Ministry of Environment following the bunker rupture.",
-    confidenceScore: "87.4% (ML Detection Confidence)",
+    physicsExplanation: "Oil films dampen short surface waves and can produce dark radar returns. Calm water can produce similar features.",
+    investigationReport: "The map replay is illustrative. See the GeoJSON for the actual extracted boundaries.",
     actionTarget: 'SLICK'
   },
   WAKASHIO: {
     title: "MV Wakashio Vessel Dossier",
-    badge: "RANK #1 ATTRIBUTION",
+    badge: "REFERENCE VESSEL",
     badgeColor: "bg-red-500/20 text-accent-coral border-red-500/40",
     timeStr: "Incident Replay July 25 - August 15, 2020",
     coordsDD: "IMO 9337119 | MMSI 372711000",
@@ -136,9 +131,9 @@ const DETAILS: Record<Exclude<ExplainerEntity, null>, EntityDetail> = {
       { label: "Behavioral Score", value: `${validationData.behavior_evidence.score.toFixed(2)}% (${validationData.behavior_evidence.deviation_from_plan_km.toFixed(2)} km deviation)` },
       { label: "Fuel Oil On Board", value: "3,898 MT VLSFO + 207 MT MGO" }
     ],
-    physicsExplanation: "Wakashio is the only vessel exhibiting both temporal co-presence (July 25, 19:25 LT) at the precise hindcast origin and a severe navigational deviation vector leading into the reef.",
-    investigationReport: "Captain Sunil Kumar Nandeshwar and Chief Officer Tilakaratna Subodha were arrested and convicted by the Supreme Court of Mauritius.",
-    confidenceScore: `${validationData.total_score}% Forensic Attribution Score`,
+    physicsExplanation: "The score combines proximity (60%) and passage-plan deviation (40%).",
+    investigationReport: "Only one historical track was evaluated. Other vessels cannot be excluded.",
+    confidenceScore: `${validationData.total_score}/100 evidence score`,
     actionTarget: 'GROUNDING'
   }
 };
@@ -237,7 +232,7 @@ export default function ForensicExplainer({ entity, onClose, onFlyTo }: Explaine
             {/* Confidence Score Pill */}
             {detail.confidenceScore && (
               <div className="flex items-center justify-between p-3 bg-navy-800/80 border border-navy-700 rounded-lg">
-                <span className="font-mono text-xs text-gray-400">EVIDENCE CONFIDENCE RATING</span>
+                <span className="font-mono text-xs text-gray-400">EVIDENCE SUMMARY</span>
                 <span className="font-mono text-xs font-bold text-accent-cyan bg-accent-cyan/10 px-2.5 py-1 rounded border border-accent-cyan/30">
                   {detail.confidenceScore}
                 </span>

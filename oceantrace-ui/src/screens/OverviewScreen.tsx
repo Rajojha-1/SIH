@@ -40,8 +40,8 @@ const CASES: IncidentCase[] = [
     coords: "20°26.6'S, 057°44.6'E",
     date: '25 Jul 2020 • 19:25 LT',
     status: 'VALIDATED',
-    slickArea: '12.4 km²',
-    score: Math.round(validationData.total_score || 85)
+    slickArea: '17.23 km²',
+    score: Math.round(validationData.total_score)
   },
   {
     id: 'new-diamond',
@@ -82,9 +82,9 @@ export default function OverviewScreen({ onStart }: Props) {
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
   const currentCase = CASES.find(c => c.id === selectedCaseId) || CASES[0];
-  const totalScore = validationData.total_score || 85.17;
-  const spatialDist = validationData.spatial_evidence?.distance_to_origin_km || 7.9;
-  const planDev = validationData.behavior_evidence?.deviation_from_plan_km || 43.32;
+  const totalScore = validationData.total_score;
+  const spatialDist = validationData.spatial_evidence?.distance_to_origin_km;
+  const planDev = validationData.behavior_evidence?.deviation_from_plan_km;
 
   const handleSimulateSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -241,16 +241,16 @@ export default function OverviewScreen({ onStart }: Props) {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="bg-[#101b2b] border border-slate-800 rounded p-4">
             <div className="flex items-center justify-between text-xs text-slate-400 font-mono mb-1">
-              <span>SAR SLICK EXTENT</span>
+              <span>SAR CANDIDATE AREA</span>
               <Satellite size={14} className="text-blue-400" />
             </div>
             <div className="text-2xl font-bold font-mono text-white">{currentCase.slickArea}</div>
-            <div className="text-[11px] text-slate-500 font-mono mt-0.5">Sentinel-1 C-SAR Dual-Pol</div>
+            <div className="text-[11px] text-slate-500 font-mono mt-0.5">Sentinel-1B VV, 10 Aug 2020</div>
           </div>
 
           <div className="bg-[#101b2b] border border-slate-800 rounded p-4">
             <div className="flex items-center justify-between text-xs text-slate-400 font-mono mb-1">
-              <span>HINDCAST ORIGIN</span>
+              <span>ORIGIN OFFSET</span>
               <Waves size={14} className="text-blue-400" />
             </div>
             <div className="text-2xl font-bold font-mono text-white">{spatialDist.toFixed(1)} km</div>
@@ -263,16 +263,16 @@ export default function OverviewScreen({ onStart }: Props) {
               <Navigation size={14} className="text-amber-400" />
             </div>
             <div className="text-2xl font-bold font-mono text-white">{planDev.toFixed(1)} km</div>
-            <div className="text-[11px] text-slate-500 font-mono mt-0.5">Course 241° Plan Violation</div>
+            <div className="text-[11px] text-slate-500 font-mono mt-0.5">Distance to waypoint 23</div>
           </div>
 
           <div className="bg-[#101b2b] border border-slate-800 rounded p-4">
             <div className="flex items-center justify-between text-xs text-slate-400 font-mono mb-1">
-              <span>GROUNDING MATCH</span>
+              <span>SPATIAL SCORE</span>
               <ShieldCheck size={14} className="text-emerald-400" />
             </div>
-            <div className="text-2xl font-bold font-mono text-emerald-400">0.62 km</div>
-            <div className="text-[11px] text-slate-500 font-mono mt-0.5">Convergence on Impact Point</div>
+            <div className="text-2xl font-bold font-mono text-emerald-400">{validationData.spatial_evidence.score}/100</div>
+            <div className="text-[11px] text-slate-500 font-mono mt-0.5">Proximity to grounding point</div>
           </div>
         </div>
 
@@ -353,11 +353,11 @@ export default function OverviewScreen({ onStart }: Props) {
                       desc: '1,000 MT of VLSFO fuel oil escapes into shallow waters; tidal currents transport surface plume past coral passes into open ocean.'
                     },
                     {
-                      time: '06 Aug 2020 • 05:43 UTC',
+                      time: '10 Aug 2020 • 01:38 UTC',
                       tag: 'RADAR SEGMENTATION',
                       tagColor: 'text-emerald-400 bg-emerald-950/60 border-emerald-800',
                       title: 'Sentinel-1 Satellite SAR Acquisition',
-                      desc: 'Copernicus Sentinel-1 SAR pass records 12.4 km² dark backscatter anomaly, initiating automated attribution pipeline.'
+                      desc: 'Twelve candidate polygons cover 17.23 km² in the saved extraction. Their boundaries require independent checks.'
                     }
                   ].map((item, idx) => (
                     <div key={idx} className="p-3.5 rounded bg-[#0b131e] border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -385,28 +385,28 @@ export default function OverviewScreen({ onStart }: Props) {
                       name: 'Satellite SAR Segmentation',
                       model: 'PyTorch Residual U-Net',
                       input: 'Sentinel-1 C-SAR GRD (VV+VH)',
-                      output: '12.4 km² oil contour (87.4% pixel conf)'
+                      output: '12 candidate regions (10 Aug 2020)'
                     },
                     {
                       step: 'STAGE 02',
                       name: 'Lagrangian Drift Hindcast',
                       model: 'OpenDrift OceanDrift v1.9',
                       input: 'CMEMS Currents + NOAA GFS Winds',
-                      output: '7.9 km origin radius (95% ensemble CI)'
+                      output: '7.9 km offset from grounding'
                     },
                     {
                       step: 'STAGE 03',
                       name: 'AIS Traffic Correlation',
                       model: 'Spatiotemporal Intersection Engine',
-                      input: 'Historical AIS Transponder Logs',
+                      input: 'Documented case waypoints',
                       output: '43.32 km lateral route excursion'
                     },
                     {
                       step: 'STAGE 04',
                       name: 'Attribution Scoring',
-                      model: 'Bayesian Evidence Evaluator',
+                      model: 'Weighted evidence score',
                       input: 'Spatial (84.2%) + Anomaly (86.6%)',
-                      output: 'MV Wakashio: 85% Score (Rank #1 Culprit)'
+                      output: 'Single vessel evaluated'
                     }
                   ].map(p => (
                     <div key={p.step} className="p-4 rounded bg-[#0b131e] border border-slate-800 space-y-2">
@@ -476,7 +476,7 @@ export default function OverviewScreen({ onStart }: Props) {
               <div className="flex items-center justify-between border-b border-slate-800 pb-3 font-mono text-xs">
                 <span className="font-semibold text-slate-300">ATTRIBUTION RESULT</span>
                 <span className="px-2 py-0.5 rounded text-[10px] bg-emerald-950 text-emerald-400 border border-emerald-800 font-bold">
-                  RANK #1 CULPRIT
+                  REFERENCE VESSEL
                 </span>
               </div>
 
@@ -502,17 +502,17 @@ export default function OverviewScreen({ onStart }: Props) {
                 </div>
                 <div className="flex justify-between text-[11px] text-slate-400">
                   <span>Convergence Distance:</span>
-                  <span className="text-emerald-400 font-semibold">0.62 km to Reef</span>
+                  <span className="text-emerald-400 font-semibold">{spatialDist} km offset</span>
                 </div>
               </div>
 
               <div className="p-3 rounded bg-[#0b131e] border border-slate-800 text-[11px] font-mono space-y-1.5">
                 <div className="text-slate-300 font-semibold flex items-center gap-1.5">
                   <CheckCircle2 size={13} className="text-emerald-400" />
-                  <span>Judicial Attribution Outcome</span>
+                  <span>Interpretation</span>
                 </div>
                 <div className="text-slate-400 text-[10px] leading-relaxed">
-                  Master & Chief Officer convicted by Supreme Court of Mauritius under Merchant Shipping Act for unlawful navigation endangering safe passage.
+                  One recorded route is available for comparison. The score cannot identify or exclude other vessels.
                 </div>
               </div>
             </div>

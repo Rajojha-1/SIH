@@ -69,7 +69,7 @@ function App() {
             <span className="w-1.5 h-1.5 rounded-full" style={{ background: 'var(--color-ocean-green)' }}>
               <span className="block w-full h-full rounded-full animate-radar-ring" style={{ background: 'var(--color-ocean-green)' }} />
             </span>
-            <span className="text-[10px] font-semibold tracking-wider uppercase" style={{ fontFamily: 'var(--font-mono)', color: 'var(--color-ocean-green)' }}>LIVE DATA</span>
+            <span className="text-[10px] font-semibold tracking-wider uppercase" style={{ fontFamily: 'var(--font-mono)', color: 'var(--color-ocean-green)' }}>CASE REPLAY</span>
           </div>
 
           {/* Product Selector */}

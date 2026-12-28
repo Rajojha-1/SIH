@@ -1,5 +1,5 @@
 import math
-from datetime import datetime
+import re
 
 def haversine_distance(lat1, lon1, lat2, lon2):
     R = 6371.0 # Earth radius in kilometers
@@ -16,20 +16,14 @@ def parse_dm_to_dd(dm_str):
     """
     Parses a string like "20°08.3'S" into decimal degrees.
     """
-    if not isinstance(dm_str, str):
-        return 0.0
-    try:
-        parts = dm_str.replace('°', ' ').replace("'", ' ').replace('S', ' S').replace('N', ' N').replace('E', ' E').replace('W', ' W').split()
-        deg = float(parts[0])
-        min = float(parts[1])
-        dir = parts[2]
-        
-        dd = deg + min/60.0
-        if dir in ['S', 'W']:
-            dd *= -1
-        return dd
-    except Exception:
-        return 0.0
+    match = re.fullmatch(r"([0-9]+)°\s*([0-9]+(?:\.[0-9]+)?)'?\s*([NSEW])", str(dm_str).strip().upper())
+    if not match:
+        raise ValueError(f"Invalid coordinate: {dm_str!r}")
+    degrees, minutes, direction = match.groups()
+    value = int(degrees) + float(minutes) / 60
+    if float(minutes) >= 60 or value > (90 if direction in "NS" else 180):
+        raise ValueError(f"Coordinate out of range: {dm_str!r}")
+    return -value if direction in "SW" else value
 
 def compute_spatial_score(origin_lat, origin_lon, vessel_lat, vessel_lon):
     """

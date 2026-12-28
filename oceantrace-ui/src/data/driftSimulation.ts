@@ -1,4 +1,4 @@
-// Realistic 12-Day OpenDrift Hindcast Simulation Data
+// Illustrative timeline for playback. Values are not measured weather observations.
 // Backtracked from 2020-08-06 (SAR detection) to 2020-07-25 (MV Wakashio Grounding)
 
 export interface TimeStep {
